@@ -210,13 +210,13 @@ describe("Rodolfo reads query and form fields") do
 
   it("keeps query fields in order, bare keys included") do
     let api = Rodolfo.router do
-      get "/f" do |env| "${env.queryFields}" end
+      get "/f" do |env| env.queryFields.map { |name, value| "${name}=${value.or("(bare)")}" }.join("&") end
     end
     let state = boot(api).try
     let response = send(state.client, state.port, "GET", "/f?tag=kex&tag=beam&debug").try
     teardown(state)
 
-    Assert.equal(response.body.to(String).try, "[(\"tag\", Just(\"kex\")), (\"tag\", Just(\"beam\")), (\"debug\", None)]")
+    Assert.equal(response.body.to(String).try, "tag=kex&tag=beam&debug=(bare)")
   end
 
   it("reads a form-urlencoded request body") do
