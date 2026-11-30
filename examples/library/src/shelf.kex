@@ -73,7 +73,7 @@ end
 # `drafts` (and a fresh file written from them) if there isn't.
 opened : [Draft] -> Server<Catalogue>
 foul opened(drafts) do
-  let fresh? = FS.File.exists?(catalogueFile).falsy?
+  let fresh? = !FS.File.exists?(catalogueFile)
   let initial = fresh? then stocked(drafts) else decoded(FS.File.read(catalogueFile).or("")).sorted
   Process.spawn(Catalogue { books: initial })
 end
