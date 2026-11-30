@@ -21,13 +21,13 @@ describe("Library.Views.index") do
     let hostile = shelved(1.as(BookId), "<script>alert('x')</script>", "Anon", 2020)
     let page = asText(Library.Views.index([hostile], "", None))
     assert(page.contains?("&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;"))
-    assert(page.contains?("<script>alert").falsy?)
+    assert(!page.contains?("<script>alert"))
   end
 
   it("escapes the search term it echoes back into the box") do
     let page = asText(Library.Views.index([], "\" onfocus=\"steal()", None))
     assert(page.contains?("&quot; onfocus=&quot;steal()"))
-    assert(page.contains?("\" onfocus=\"steal()").falsy?)
+    assert(!page.contains?("\" onfocus=\"steal()"))
   end
 
   it("counts the books and the ones on loan") do
@@ -52,7 +52,7 @@ describe("Library.Views.index") do
 
   it("shows a notice only when there is one") do
     assert(asText(Library.Views.index([dune()], "", Just("Book added."))).contains?("class='banner'>Book added."))
-    assert(asText(Library.Views.index([dune()], "", None)).contains?("class='banner'").falsy?)
+    assert(!asText(Library.Views.index([dune()], "", None)).contains?("class='banner'"))
   end
 
   it("links each row to the book and its actions") do
@@ -93,7 +93,7 @@ describe("Library.Views.form") do
   end
 
   it("shows no error list on a first visit") do
-    assert(asText(Library.Views.form("Add a book", "/books", Draft {}, [])).contains?("class='errors'").falsy?)
+    assert(!asText(Library.Views.form("Add a book", "/books", Draft {}, [])).contains?("class='errors'"))
   end
 
   it("escapes a value the browser sent back") do

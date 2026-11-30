@@ -116,7 +116,7 @@ describe("Shelf.dropped") do
   it("says nothing was there for an unknown id") do
     scratch("dropped-unknown")
     let shelf = Shelf.opened([])
-    assert(shelf.dropped(99.as(BookId)).try.falsy?)
+    assert(!shelf.dropped(99.as(BookId)).try)
   end
 end
 

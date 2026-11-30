@@ -210,13 +210,13 @@ describe("Rodolfo reads query and form fields") do
 
   it("keeps query fields in order, bare keys included") do
     let api = Rodolfo.router do
-      get "/f" do |env| "${env.queryFields}" end
+      get "/f" do |env| env.queryFields.map { |name, value| "${name}=${value.or("(bare)")}" }.join("&") end
     end
     let state = boot(api).try
     let response = send(state.client, state.port, "GET", "/f?tag=kex&tag=beam&debug").try
     teardown(state)
 
-    Assert.equal(response.body.to(String).try, "[(tag, Just(kex)), (tag, Just(beam)), (debug, None)]")
+    Assert.equal(response.body.to(String).try, "tag=kex&tag=beam&debug=(bare)")
   end
 
   it("reads a form-urlencoded request body") do
@@ -452,7 +452,7 @@ describe("Rodolfo serves requests") do
           let id = Integer.parse(env.param("id").try).try
           Response.JSON { body: "{\"id\":${id}}" }
         rescue |e|
-          Response.JSON { status: 400, body: "{\"error\":\"${e.message}\"}" }
+          Response.JSON { status: 400, body: "{\"error\":\"bad id\"}" }
         end
       end
     end
@@ -464,7 +464,7 @@ describe("Rodolfo serves requests") do
     Assert.equal(ok.status.code, 200)
     Assert.equal(ok.body.to(String).try, "{\"id\":42}")
     Assert.equal(bad.status.code, 400)
-    Assert.equal(bad.body.to(String).try, "{\"error\":\"invalid integer\"}")
+    Assert.equal(bad.body.to(String).try, "{\"error\":\"bad id\"}")
   end
 
   it("answers a route whose .try finds nothing with a 404") do
@@ -758,20 +758,20 @@ describe("Rodolfo serves WebSocket routes") do
     let api = Rodolfo.router do
       ws "/echo" do |_, socket|
         match socket.receiveMessage.try do
-          Text(text) => socket.send(Text(text)).try
+          WebSocket.Text(text) => socket.send(WebSocket.Text(text)).try
           _ => Void
         end
       end
     end
     let state = boot(api).try
     let socket = WebSocket.connect("ws://127.0.0.1:${state.port}/echo").try
-    socket.send(Text("hello")).try
+    socket.send(WebSocket.Text("hello")).try
     let reply = socket.receiveMessage.try
     socket.close
     teardown(state)
 
     match reply do
-      Text(text) => Assert.equal(text, "hello")
+      WebSocket.Text(text) => Assert.equal(text, "hello")
       _ => assert(false, "expected a Text message back, got ${reply}")
     end
   end
@@ -780,27 +780,27 @@ describe("Rodolfo serves WebSocket routes") do
     let api = Rodolfo.router do
       ws "/divide" do |_, socket|
         match socket.receiveMessage.try do
-          Text(text) => socket.send(Text("${10 / text.to(Integer).or(0)}")).try
+          WebSocket.Text(text) => socket.send(WebSocket.Text("${10 / text.to(Integer).or(0)}")).try
           _ => Void
         end
       end
     end
     let state = boot(api).try
     let first = WebSocket.connect("ws://127.0.0.1:${state.port}/divide").try
-    first.send(Text("0")).try
+    first.send(WebSocket.Text("0")).try
     let ended = first.receiveMessage
     let second = WebSocket.connect("ws://127.0.0.1:${state.port}/divide").try
-    second.send(Text("5")).try
+    second.send(WebSocket.Text("5")).try
     let reply = second.receiveMessage.try
     second.close
     teardown(state)
 
     match ended do
-      Ok(Text(text)) => assert(false, "a raising handler still answered ${text}")
+      Ok(WebSocket.Text(text)) => assert(false, "a raising handler still answered ${text}")
       _ => true
     end
     match reply do
-      Text(text) => Assert.equal(text, "2")
+      WebSocket.Text(text) => Assert.equal(text, "2")
       _ => assert(false, "expected a Text message back, got ${reply}")
     end
   end
@@ -810,7 +810,7 @@ describe("Rodolfo serves WebSocket routes") do
       scope "/api" do
         ws "/echo" do |_, socket|
           match socket.receiveMessage.try do
-            Text(text) => socket.send(Text(text)).try
+            WebSocket.Text(text) => socket.send(WebSocket.Text(text)).try
             _ => Void
           end
         end
@@ -818,13 +818,13 @@ describe("Rodolfo serves WebSocket routes") do
     end
     let state = boot(api).try
     let socket = WebSocket.connect("ws://127.0.0.1:${state.port}/api/echo").try
-    socket.send(Text("scoped")).try
+    socket.send(WebSocket.Text("scoped")).try
     let reply = socket.receiveMessage.try
     socket.close
     teardown(state)
 
     match reply do
-      Text(text) => Assert.equal(text, "scoped")
+      WebSocket.Text(text) => Assert.equal(text, "scoped")
       _ => assert(false, "expected a Text message back, got ${reply}")
     end
   end
@@ -834,7 +834,7 @@ describe("Rodolfo serves WebSocket routes") do
       get "/" do |_| "home" end
       ws "/echo" do |_, socket|
         match socket.receiveMessage.try do
-          Text(text) => socket.send(Text(text)).try
+          WebSocket.Text(text) => socket.send(WebSocket.Text(text)).try
           _ => Void
         end
       end
@@ -842,14 +842,14 @@ describe("Rodolfo serves WebSocket routes") do
     let state = boot(api).try
     let home = send(state.client, state.port, "GET", "/").try
     let socket = WebSocket.connect("ws://127.0.0.1:${state.port}/echo").try
-    socket.send(Text("still works")).try
+    socket.send(WebSocket.Text("still works")).try
     let reply = socket.receiveMessage.try
     socket.close
     teardown(state)
 
     Assert.equal(home.body.to(String).try, "home")
     match reply do
-      Text(text) => Assert.equal(text, "still works")
+      WebSocket.Text(text) => Assert.equal(text, "still works")
       _ => assert(false, "expected a Text message back, got ${reply}")
     end
   end
@@ -858,7 +858,7 @@ describe("Rodolfo serves WebSocket routes") do
     let api = Rodolfo.router do
       ws "/live" do |_, socket|
         match socket.receiveMessage.try do
-          Text(text) => socket.send(Text(text)).try
+          WebSocket.Text(text) => socket.send(WebSocket.Text(text)).try
           _ => Void
         end
       end
@@ -867,7 +867,7 @@ describe("Rodolfo serves WebSocket routes") do
     let state = boot(api).try
     let page = send(state.client, state.port, "GET", "/guide/").try
     let socket = WebSocket.connect("ws://127.0.0.1:${state.port}/live").try
-    socket.send(Text("upgraded")).try
+    socket.send(WebSocket.Text("upgraded")).try
     let reply = socket.receiveMessage.try
     socket.close
     teardown(state)

@@ -31,7 +31,7 @@ describe("ChatPerf.Protocol.joinLine") do
   end
 
   it("cannot be mistaken for a roster page") do
-    assert(ChatPerf.Protocol.joinLine("Ada").startsWith?("$users:").falsy?)
+    assert(!ChatPerf.Protocol.joinLine("Ada").startsWith?("$users:"))
   end
 end
 
@@ -55,11 +55,11 @@ describe("ChatPerf.Protocol.parseRosterRequest") do
   end
 
   it("does not treat a chat message as a request") do
-    assert(ChatPerf.Protocol.parseRosterRequest("hello").falsy?)
+    assert(!ChatPerf.Protocol.parseRosterRequest("hello").set?)
   end
 
   it("does not guess a page from a malformed request") do
-    assert(ChatPerf.Protocol.parseRosterRequest("$roster:soon").falsy?)
+    assert(!ChatPerf.Protocol.parseRosterRequest("$roster:soon").set?)
   end
 end
 
@@ -70,9 +70,9 @@ describe("ChatPerf.Protocol.systemLine") do
 
   it("cannot be mistaken for a roster page or a delta") do
     let line = ChatPerf.Protocol.systemLine("Ada left")
-    assert(line.startsWith?("$users:").falsy?)
-    assert(line.startsWith?("$join:").falsy?)
-    assert(line.startsWith?("$leave:").falsy?)
+    assert(!line.startsWith?("$users:"))
+    assert(!line.startsWith?("$join:"))
+    assert(!line.startsWith?("$leave:"))
   end
 end
 

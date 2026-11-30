@@ -28,7 +28,7 @@ describe("Chat.Protocol.systemLine") do
   end
 
   it("cannot be mistaken for a roster line") do
-    assert(Chat.Protocol.systemLine("Ada left").startsWith?("$users:").falsy?)
+    assert(!Chat.Protocol.systemLine("Ada left").startsWith?("$users:"))
   end
 end
 
