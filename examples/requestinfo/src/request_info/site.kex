@@ -4,6 +4,7 @@ module RequestInfo.Site
 
 using Rodolfo
 
+withRequestInfo : Action -> Handler
 let withRequestInfo(handler) do
   do |env|
     let result = handler(env)

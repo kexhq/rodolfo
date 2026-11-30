@@ -43,7 +43,7 @@ foul site(room) = Rodolfo.router do
     if token != roomToken || name.empty?
       socket.close
     elif !room.join(name, socket).try
-      socket.send(Text(ChatPerf.Protocol.systemLine("\"${name}\" is already in this room — try another name."))).try
+      socket.send(WebSocket.Text(ChatPerf.Protocol.systemLine("\"${name}\" is already in this room — try another name."))).try
       socket.close
     else
       # The handler is receive-only: chat lines are handed to the room as
@@ -58,7 +58,7 @@ foul site(room) = Rodolfo.router do
             match ChatPerf.Protocol.parseRosterRequest(text) do
               Just(page) => do
                 let (names, pages) = room.rosterPage(page, ChatPerf.Protocol.rosterPageSize).try
-                socket.send(Text(ChatPerf.Protocol.rosterPageLine(page, pages, names))).try
+                socket.send(WebSocket.Text(ChatPerf.Protocol.rosterPageLine(page, pages, names))).try
               end
               None => room.broadcast(ChatPerf.Protocol.chatLine(name, text))
             end

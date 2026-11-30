@@ -79,7 +79,7 @@ foul site(room) = Rodolfo.router do
           room.broadcast(Chat.Protocol.rosterLine(remaining))
         end
         None => do
-          socket.send(Text(Chat.Protocol.systemLine("\"${name}\" is already in this room — try another name."))).try
+          socket.send(WebSocket.Text(Chat.Protocol.systemLine("\"${name}\" is already in this room — try another name."))).try
           socket.close
         end
       end
