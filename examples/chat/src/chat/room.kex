@@ -36,29 +36,28 @@ serving Room do
   # case. `join` re-checks (and is the one that actually matters): a second
   # connection could pick the same name in the gap between this check and
   # the next request, and only `join` runs atomically with the join itself.
-  slot taken?(name: String) -> Reply<Bool> do
-    return { reply: @users.has?(name) }
+  slot taken?(name: String) -> Bool do
+    return @users.has?(name)
   end
 
   # `None` means the name is already taken and nothing changed; `Just`
   # carries the roster (every name, this one included) to announce.
-  slot join(name: String, socket: Connection) -> Reply<[String]?> do
+  slot join(name: String, socket: Connection) -> [String]? do
     if @users.has?(name)
-      return { reply: None }
+      return None
     else
       new.users = @users.put(name, socket)
-      return { new, reply: Just(new.users.keys) }
+      return Just(new.users.keys)
     end
   end
 
   # The roster after removal, to announce the same way `join` does.
-  slot leave(name: String) -> Reply<[String]> do
+  slot leave(name: String) -> [String] do
     new.users = @users.delete(name)
-    return { new, reply: new.users.keys }
+    return new.users.keys
   end
 
-  slot broadcast(text: String) -> Void do
+  foul slot broadcast(text: String) -> Void do
     new.users = @users.filter { |_, socket| socket.send(Text(text)).ok? }
-    return new
   end
 end

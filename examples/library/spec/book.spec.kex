@@ -31,7 +31,7 @@ describe("Book.matches?") do
   end
 
   it("does not match a term that occurs in neither field") do
-    assert(shelved(1.as(BookId), "Dune", "Frank Herbert", 1965).matches?("kex").falsy?)
+    assert(!shelved(1.as(BookId), "Dune", "Frank Herbert", 1965).matches?("kex"))
   end
 end
 

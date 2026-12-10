@@ -14,6 +14,6 @@ package "requestinfo" do
   tey("rodolfo", workspace: true)
 
   group :browser do
-    tey("shakespeare", git: "https://github.com/kexhq/shakespeare", ref: "5e8501009892ff6d7259c500a34638b007c24e88")
+    tey("shakespeare", git: "https://github.com/kexhq/shakespeare", ref: "b121a8b4aa1d93fbbb9f3eaa23bed009604ff392")
   end
 end

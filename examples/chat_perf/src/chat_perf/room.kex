@@ -67,8 +67,8 @@ serving Room do
   # Checked from the login page, before ever reaching `/chat` — same role as
   # the baseline's `taken?`, and `join` re-checks atomically for the same
   # reason.
-  slot taken?(name: String) -> Reply<Bool> do
-    return { reply: @users.has?(name) }
+  slot taken?(name: String) -> Bool do
+    return @users.has?(name)
   end
 
   # `true` means joined and announced; `false` means the name was taken and
@@ -77,9 +77,9 @@ serving Room do
   # newcomer included) hears `* <name> joined`, and everyone *else* applies
   # the `$join:<name>` delta. The newcomer builds its roster by asking for
   # pages instead — see `rosterPage`.
-  foul slot join(name: String, socket: Connection) -> Reply<Bool> do
+  foul slot join(name: String, socket: Connection) -> Bool do
     if @users.has?(name)
-      return { reply: false }
+      return false
     else
       let writer = startWriter(socket)
       new.users = @users.put(name, writer)
@@ -91,7 +91,7 @@ serving Room do
           w.send((:deliver, delta))
         end
       end
-      return { new, reply: true }
+      return true
     end
   end
 
@@ -99,7 +99,7 @@ serving Room do
   # `false` means the name was already gone (a duplicate `leave` — e.g. the
   # handler's cleanup racing a writer-triggered close — lands here as a
   # no-op rather than announcing a ghost).
-  slot leave(name: String) -> Reply<Bool> do
+  slot leave(name: String) -> Bool do
     match @users.get(name) do
       Just(writer) => do
         writer.send(:close)
@@ -108,10 +108,10 @@ serving Room do
         new.users.each { |_, w| w.send((:deliver, announced)) }
         let delta = ChatPerf.Protocol.leaveLine(name)
         new.users.each { |_, w| w.send((:deliver, delta)) }
-        return { new, reply: true }
+        return true
       end
       None => do
-        return { reply: false }
+        return false
       end
     end
   end
@@ -123,7 +123,6 @@ serving Room do
   slot broadcast(text: String) -> Void do
     new.users = @users
     @users.each { |_, w| w.send((:deliver, text)) }
-    return new
   end
 
   # One page of the roster, in canonical (alphabetical) key order, plus how
@@ -131,9 +130,9 @@ serving Room do
   # sends `$roster:<n>`; a client collecting every page walks away with the
   # full list having received N small round trips instead of making the room
   # push N names to N members.
-  slot rosterPage(page: Integer, per: Integer) -> Reply<([String], Integer)> do
+  slot rosterPage(page: Integer, per: Integer) -> ([String], Integer) do
     let names = @users.keys
     let pages = if names.count == 0 then 1 else (names.count + per - 1) / per end
-    return { reply: (names.drop((page - 1) * per).take(per), pages) }
+    return (names.drop((page - 1) * per).take(per), pages)
   end
 end
