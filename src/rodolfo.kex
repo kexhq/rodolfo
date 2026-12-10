@@ -133,7 +133,7 @@ let redirectTo(location, Permanent) = Response.Redirect { status: 308, location 
 # application imports.
 record Context do
   request : Request<Binary>
-  context : Context
+  context : Net.HTTP.Context
 end
 
 make Context do

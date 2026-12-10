@@ -11,6 +11,7 @@ module Rodolfo.Static
 
 using Net.HTTP, only: [Headers, Request]
 using Rodolfo.Response
+using DateTime, only: [DateTime]
 
 # What serving a file can answer: the file, a 404, or a 304.
 type Served = Rodolfo.Response.Raw | Rodolfo.Response.Text | Rodolfo.Response.Empty
