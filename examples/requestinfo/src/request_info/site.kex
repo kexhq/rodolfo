@@ -19,6 +19,6 @@ let site = Rodolfo.router do
   end
 
   get("/orders/:id", withRequestInfo(do |env|
-    "Order ${env.param("id").try} is ready"
+    "Order ${env.param("id").or("")} is ready"
   end))
 end
