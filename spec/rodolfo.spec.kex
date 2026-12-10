@@ -22,7 +22,7 @@ using Net.Socket, only: [TCP]
 # the one it got.
 record ServerState do
   server : Server.Running
-  client : Client
+  client : Server<Client>
   port : Integer
 end
 
@@ -53,7 +53,7 @@ end
 
 # Sends a request with the given method, no headers or body, returning the
 # response.
-foul send(client: Client, port: Integer, method: String, path: String) -> Result<Net.HTTP.Response<Binary>, Net.NetError> do
+foul send(client: Server<Client>, port: Integer, method: String, path: String) -> Result<Net.HTTP.Response<Binary>, Net.NetError> do
   client.request(method, "http://127.0.0.1:${port}${path}", Headers.empty, Binary.empty)
 end
 
@@ -881,7 +881,7 @@ describe("Rodolfo serves WebSocket routes") do
 end
 
 # Sends a request carrying one header, for the conditional cases.
-foul sendWith(client: Client, port: Integer, path: String, name: String, value: String) -> Net.HTTP.Response<Binary> or! Any do
+foul sendWith(client: Server<Client>, port: Integer, path: String, name: String, value: String) -> Net.HTTP.Response<Binary> or! Any do
   Ok(client.request("GET", "http://127.0.0.1:${port}${path}", Headers.from([(name, value)]).try, Binary.empty).try)
 end
 
@@ -1124,7 +1124,7 @@ end
 
 # Sends a request with the given method and headers, for the cookie and
 # same-origin cases.
-foul sendHeaders(client: Client, port: Integer, method: String, path: String, headers: [(String, String)]) -> Net.HTTP.Response<Binary> or! Any do
+foul sendHeaders(client: Server<Client>, port: Integer, method: String, path: String, headers: [(String, String)]) -> Net.HTTP.Response<Binary> or! Any do
   Ok(client.request(method, "http://127.0.0.1:${port}${path}", Headers.from(headers).try, Binary.empty).try)
 end
 
