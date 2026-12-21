@@ -4,7 +4,7 @@
 module ChatPerf.Site
 
 using Rodolfo
-using Net.HTTP.WebSocket, only: [Connection, Message, Text, BinaryMessage, CloseMessage]
+using Net.HTTP.WebSocket, only: [Connection, Message, TextMessage, BinaryMessage, CloseMessage]
 
 # Deliberately simple, exactly as in the baseline: one shared password for
 # the whole room, checked against a query parameter on both the login page
@@ -43,7 +43,7 @@ foul site(room) = Rodolfo.router do
     if token != roomToken || name.empty?
       socket.close
     elif !room.join(name, socket).try
-      socket.send(WebSocket.Text(ChatPerf.Protocol.systemLine("\"${name}\" is already in this room — try another name."))).try
+      socket.send(TextMessage(ChatPerf.Protocol.systemLine("\"${name}\" is already in this room — try another name."))).try
       socket.close
     else
       # The handler is receive-only: chat lines are handed to the room as
@@ -54,11 +54,11 @@ foul site(room) = Rodolfo.router do
       # timeout (kexhq/kex#381, fixed; docs/kex-issues.md #28).
       loop do
         match socket.receiveMessage do
-          Ok(Text(text)) =>
+          Ok(TextMessage(text)) =>
             match ChatPerf.Protocol.parseRosterRequest(text) do
               Just(page) => do
                 let (names, pages) = room.rosterPage(page, ChatPerf.Protocol.rosterPageSize).try
-                socket.send(WebSocket.Text(ChatPerf.Protocol.rosterPageLine(page, pages, names))).try
+                socket.send(TextMessage(ChatPerf.Protocol.rosterPageLine(page, pages, names))).try
               end
               None => room.broadcast(ChatPerf.Protocol.chatLine(name, text))
             end

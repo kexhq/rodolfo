@@ -37,12 +37,12 @@ end
 describe("[Book].matching") do
   it("matches a title regardless of case") do
     let found = sample().matching("DUNE")
-    assert(found.map { |book| book.id } == [1])
+    assert(found.map { |book| book.id } == [1.as(BookId)])
   end
 
   it("matches an author") do
     let found = sample().matching("leckie")
-    assert(found.map { |book| book.id } == [3])
+    assert(found.map { |book| book.id } == [3.as(BookId)])
   end
 
   it("matches part of a word") do
@@ -103,7 +103,7 @@ end
 describe("[Book].without") do
   it("removes the named book") do
     let books = sample().without(2.as(BookId))
-    assert(books.map { |book| book.id } == [1, 3])
+    assert(books.map { |book| book.id } == [1.as(BookId), 3.as(BookId)])
   end
 
   it("changes nothing for an unknown id") do
@@ -127,12 +127,12 @@ end
 
 describe("[Book].nextId") do
   it("counts from one for an empty catalogue") do
-    assert([].nextId == 1)
+    assert([].nextId == 1.as(BookId))
   end
 
   it("goes past the highest id in use, not the count") do
-    assert(sample().nextId == 4)
-    assert(sample().without(1.as(BookId)).nextId == 4)
+    assert(sample().nextId == 4.as(BookId))
+    assert(sample().without(1.as(BookId)).nextId == 4.as(BookId))
   end
 end
 

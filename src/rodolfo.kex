@@ -30,10 +30,10 @@ module Rodolfo
 
 # `Response` below is Rodolfo's own — the reply a route block returns — so
 # Net.HTTP arrives selectively and its response constructors stay qualified.
-# `Message`, `Text`, `BinaryMessage`, and `CloseMessage` stay unimported —
-# `Text` collides with `Response.Text` — so a `ws` handler that pattern
-# matches on messages brings them in itself: `using Net.HTTP.WebSocket, only:
-# [Message, Text, BinaryMessage, CloseMessage]`.
+# `Message`, `TextMessage`, `BinaryMessage`, and `CloseMessage` stay
+# unimported, so a `ws` handler that pattern matches on messages brings them
+# in itself: `using Net.HTTP.WebSocket, only: [Message, TextMessage,
+# BinaryMessage, CloseMessage]`.
 using Net.HTTP, only: [Request, Context, Headers, Route, Server, ServerOptions]
 using Net.HTTP.WebSocket, only: [WebSocket, Connection, Handshake, Upgrade, Accept, Reject]
 using Net, only: [NetError]
@@ -670,7 +670,7 @@ end)
 #   ws "/echo" do |env, socket|
 #     loop do
 #       match socket.receiveMessage.try do
-#         Text(text) => socket.send(Text(text)).try
+#         TextMessage(text) => socket.send(TextMessage(text)).try
 #         CloseMessage(_, _) => break
 #         _ => Void
 #       end

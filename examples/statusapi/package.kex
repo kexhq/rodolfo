@@ -3,10 +3,10 @@
 package "statusapi" do
   version("0.1.0")
   description("Rodolfo example: JSON health and catalog API")
-  kex(">= 0.4.0-beta.3")
+  kex(">= 0.4.0-rc.6")
   license("MIT")
 
-  entrypoint("src/main.kex")
+  target("statusapi", entrypoint: "src/main.kex", default: true)
 
   command("test:browser", run: "tey test spec/browser/statusapi.spec.kex", description: "Run the browser specs in a headless Chrome")
   command("test:watch", run: "SHAKESPEARE_WATCH=1 tey test spec/browser/statusapi.spec.kex", description: "Run the browser specs in a visible Chrome, paced, to watch them")

@@ -380,13 +380,13 @@ closing the connection right away is how a `ws` route rejects one after the
 fact:
 
 ```rb
-using Net.HTTP.WebSocket, only: [Message, Text, BinaryMessage, CloseMessage]
+using Net.HTTP.WebSocket, only: [Message, TextMessage, BinaryMessage, CloseMessage]
 
 Rodolfo.router do
   ws "/echo" do |env, socket|
     loop do
       match socket.receiveMessage.try do
-        Text(text) => socket.send(Text(text)).try
+        TextMessage(text) => socket.send(TextMessage(text)).try
         CloseMessage(_, _) => break
         _ => Void
       end
@@ -524,10 +524,14 @@ tey build     # compile src/ into ebin/
 tey test      # run spec/*.spec.kex on the BEAM
 ```
 
-Rodolfo needs Kex `>= 0.4.0-beta.5`; pick a toolchain with `tey kex install`.
-The floor is not cosmetic. Before that release a labelled call could land in
-a longer overload of the same name, so `sendFile(env, path, from: dir)`
-reached the form that also takes `headers:` and failed at request time.
+Rodolfo needs Kex `>= 0.4.0-rc.6`, whose WebSocket messages are
+`TextMessage`, `BinaryMessage` and `CloseMessage`, and its Tey 0.2.1, which
+reads a program's entrypoint from `target(...)`; pick a toolchain with
+`tey kex install --pre`.
+The older floors were not cosmetic either. Before `0.4.0-beta.5` a labelled
+call could land in a longer overload of the same name, so
+`sendFile(env, path, from: dir)` reached the form that also takes `headers:`
+and failed at request time.
 `sendFile` and `publicFolder` also read a file's size and modification time
 through `FS.File.info`, which arrived in `0.4.0-beta.4`, and before
 `0.4.0-beta.3` an application function could displace a library's

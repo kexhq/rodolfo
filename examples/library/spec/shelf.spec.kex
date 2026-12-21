@@ -44,7 +44,7 @@ describe("Shelf.filed") do
     scratch("filed")
     let shelf = Shelf.opened([])
     let id = shelf.filed(dune()).try
-    assert(id == 1)
+    assert(id == 1.as(BookId))
     assert(shelf.find(id).try.map { |book| book.title } == Just("Dune"))
   end
 
@@ -54,7 +54,7 @@ describe("Shelf.filed") do
     let first = shelf.filed(dune()).try
     shelf.filed(draft("Emma", "Jane Austen", "1815")).try
     shelf.dropped(first).try
-    assert(shelf.filed(draft("Ancillary Justice", "Ann Leckie", "2013")).try == 3)
+    assert(shelf.filed(draft("Ancillary Justice", "Ann Leckie", "2013")).try == 3.as(BookId))
   end
 end
 
