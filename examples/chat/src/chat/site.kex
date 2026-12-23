@@ -4,7 +4,7 @@
 module Chat.Site
 
 using Rodolfo
-using Net.HTTP.WebSocket, only: [Connection, Message, Text, BinaryMessage, CloseMessage]
+using Net.HTTP.WebSocket, only: [Connection, Message, TextMessage, BinaryMessage, CloseMessage]
 
 # Deliberately simple: one shared password for the whole room, checked
 # against a query parameter on both the login page and the WebSocket URL
@@ -68,7 +68,7 @@ foul site(room) = Rodolfo.router do
           # `broadcast` happens to try this dead socket and prune it.
           loop do
             match socket.receiveMessage do
-              Ok(Text(text)) => room.broadcast(Chat.Protocol.chatLine(name, text))
+              Ok(TextMessage(text)) => room.broadcast(Chat.Protocol.chatLine(name, text))
               Ok(CloseMessage(_, _)) => break
               Ok(_) => Void
               Error(_) => break
@@ -79,7 +79,7 @@ foul site(room) = Rodolfo.router do
           room.broadcast(Chat.Protocol.rosterLine(remaining))
         end
         None => do
-          socket.send(WebSocket.Text(Chat.Protocol.systemLine("\"${name}\" is already in this room — try another name."))).try
+          socket.send(TextMessage(Chat.Protocol.systemLine("\"${name}\" is already in this room — try another name."))).try
           socket.close
         end
       end

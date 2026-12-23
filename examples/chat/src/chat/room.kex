@@ -10,7 +10,7 @@
 # Fixed upstream, so the room gets its own module like everything else here.
 module Chat.Room
 
-using Net.HTTP.WebSocket, only: [Connection, Text]
+using Net.HTTP.WebSocket, only: [Connection, TextMessage]
 
 # Every connection, by name — a name doubles as the room's idea of "who's
 # here", so `join` can refuse a name already in use and the client can be
@@ -58,6 +58,6 @@ serving Room do
   end
 
   foul slot broadcast(text: String) -> Void do
-    new.users = @users.filter { |_, socket| socket.send(Text(text)).ok? }
+    new.users = @users.filter { |_, socket| socket.send(TextMessage(text)).ok? }
   end
 end

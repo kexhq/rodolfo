@@ -3,10 +3,10 @@
 package "chat" do
   version("0.1.0")
   description("Rodolfo example: a broadcast WebSocket chat room")
-  kex(">= 0.4.0-beta.3")
+  kex(">= 0.4.0-rc.6")
   license("MIT")
 
-  entrypoint("src/main.kex")
+  target("chat", entrypoint: "src/main.kex", default: true)
 
   command("test:browser", run: "tey test spec/browser/chat.spec.kex", description: "Run the browser specs in a headless Chrome")
   command("test:watch", run: "SHAKESPEARE_WATCH=1 tey test spec/browser/chat.spec.kex", description: "Run the browser specs in a visible Chrome, paced, to watch them")
@@ -14,6 +14,6 @@ package "chat" do
   tey("rodolfo", workspace: true)
 
   group :browser do
-    tey("shakespeare", git: "https://github.com/kexhq/shakespeare", ref: "b121a8b4aa1d93fbbb9f3eaa23bed009604ff392")
+    tey("shakespeare", git: "https://github.com/kexhq/shakespeare", tag: "v0.1.1")
   end
 end

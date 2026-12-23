@@ -97,14 +97,16 @@ private do
   let restored(id, title, author, year, lent) do
     # Parsed as an `Integer` rather than a `BookId`: `.to` only knows the
     # built-in types, so the text is read first and named after.
-    let bookId = id.trim.to(Integer).or(0).as(BookId)
-    let book = Book {
-      id: bookId,
+    # A line without a number is skipped: no book has id 0.
+    let number = id.trim.to(Integer).or(0)
+    return None if number == 0
+
+    Just(Book {
+      id: number.as(BookId),
       title: title,
       author: author,
       year: year.trim.to(Integer).or(Catalog.Draft.EARLIEST_YEAR),
       borrowed?: lent.trim == "1"
-    }
-    bookId == 0 then None else Just(book)
+    })
   end
 end
