@@ -43,7 +43,7 @@ from a published release. Copied out of the monorepo, point its
 `package.kex` at a release instead:
 
 ```rb
-tey("rodolfo", git: "https://github.com/kexhq/rodolfo", tag: "~> 0.2")
+tey("rodolfo", git: "https://github.com/kexhq/rodolfo", tag: "~> 0.3")
 ```
 
 then `tey install` again.
