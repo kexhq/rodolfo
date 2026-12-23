@@ -36,17 +36,17 @@ Rodolfo is a `Tey` package, published by tagging this repository.
 
 Use the commands:
 ```sh
-tey add rodolfo --git https://github.com/kexhq/rodolfo --tag "~> 0.2"
+tey add rodolfo --git https://github.com/kexhq/rodolfo --tag "~> 0.3"
 tey install
 ```
 
 Or pull it in manually in your own package's `package.kex`:
 
 ```rb
-tey("rodolfo", git: "https://github.com/kexhq/rodolfo", tag: "~> 0.2")
+tey("rodolfo", git: "https://github.com/kexhq/rodolfo", tag: "~> 0.3")
 ```
 
-The tag is the release, and `~> 0.2` takes the newest `0.2.x`; Tey resolves it
+The tag is the release, and `~> 0.3` takes the newest `0.3.x`; Tey resolves it
 against this repository's tags and records the exact commit in `tey.lock`.
 
 
@@ -543,8 +543,8 @@ Rodolfo's internals, and those cases fail on an older toolchain.
 ## Release it
 
 ```sh
-git tag -a v0.2.0 -m "Rodolfo 0.2.0" && git push origin v0.2.0
+git tag -a v0.3.0 -m "Rodolfo 0.3.0" && git push origin v0.3.0
 ```
 
-The tag is the release — `tey add ... --tag "~> 0.2"` resolves against it.
+The tag is the release — `tey add ... --tag "~> 0.3"` resolves against it.
 Keep the tag in step with `version` in `package.kex`.

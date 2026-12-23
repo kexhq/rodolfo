@@ -33,10 +33,10 @@ example stops installing until `package.kex` points at a release instead, the
 way any other package would:
 
 ```rb
-tey("rodolfo", git: "https://github.com/kexhq/rodolfo", tag: "~> 0.2")
+tey("rodolfo", git: "https://github.com/kexhq/rodolfo", tag: "~> 0.3")
 ```
 
-or `tey add rodolfo --git https://github.com/kexhq/rodolfo --tag "~> 0.2"`,
+or `tey add rodolfo --git https://github.com/kexhq/rodolfo --tag "~> 0.3"`,
 then `tey install` again.
 
 ## Layout
