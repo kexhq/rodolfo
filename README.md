@@ -53,8 +53,11 @@ against this repository's tags and records the exact commit in `tey.lock`.
 ## Replies
 
 A route block that returns a `String` — or anything else showable — sends it
-as a 200 `text/plain` body, which is why `do "hello" end` is a complete
-route. Return one of the `Response` records to say more. Each carries a
+as a 200 `text/plain` body, which is why `{ "hello" }` is a complete
+route. A block on one line takes braces, and the path then goes in parentheses:
+`get("/") { "hello" }`; one over several lines is `do ... end`.
+
+Return one of the `Response` records to say more. Each carries a
 `status` that defaults to a sensible one and `headers` that default to none,
 so the usual case is a body and nothing else:
 
@@ -196,12 +199,12 @@ Rodolfo.router do
   plug(logged)                    # every route, wrapping everything below
   plug(poweredBy)
 
-  get "/" do Response.Text { body: "hello" } end
+  get("/") { Response.Text { body: "hello" } }
 
   scope "/admin" do
     plug(requireToken("let-me-in"))   # only routes inside this scope
 
-    get "/stats" do Response.Text { body: "42 requests served" } end
+    get("/stats") { Response.Text { body: "42 requests served" } }
   end
 end
 ```
@@ -250,7 +253,7 @@ setting it.
 ```rb
 Rodolfo.router do
   plug(Plug.sameOrigin())
-  post "/books" do |env| ... end
+  post("/books") { |env| ... }
 end
 ```
 
@@ -280,12 +283,12 @@ path prefix — like `scope`, but the declarations were collected elsewhere:
 
 ```rb
 let admin = Rodolfo.router do
-  get "/stats" do "42 requests" end
+  get("/stats") { "42 requests" }
 end
 
 let api = Rodolfo.router do
   mount("/admin", admin)
-  get "/" do "home" end
+  get("/") { "home" }
 end
 ```
 
@@ -304,7 +307,7 @@ the name Sinatra and Kemal give the same thing:
 
 ```rb
 Rodolfo.router do
-  get "/" do "home" end
+  get("/") { "home" }
 
   publicFolder("public")        # GET /css/site.css sends public/css/site.css
 end
@@ -325,7 +328,7 @@ end
 `sendFile` sends one file from a route of your own:
 
 ```rb
-get "/favicon.ico" do |env| sendFile(env, "assets/favicon.ico") end
+get("/favicon.ico") { |env| sendFile(env, "assets/favicon.ico") }
 ```
 
 Either way the reply is the file with:
