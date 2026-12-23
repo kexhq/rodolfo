@@ -15,6 +15,6 @@ package "chat_perf" do
   tey("rodolfo", workspace: true)
 
   group :browser do
-    tey("shakespeare", git: "https://github.com/kexhq/shakespeare", ref: "327b5fec1927693507f0b92d1ae423ee279fb666")
+    tey("shakespeare", git: "https://github.com/kexhq/shakespeare", tag: "v0.1.1")
   end
 end
