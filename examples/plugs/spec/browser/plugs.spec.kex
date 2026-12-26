@@ -33,6 +33,7 @@ describe("the plugs example in a browser") do
       Shakespeare.withPage(browserOptions()) do |page|
         page.goto("${base}/admin/stats").try
         Shakespeare.expect(page.locator("body")).toHaveText("missing or wrong token")
+        Ok(())
       end
     end
   end
@@ -42,6 +43,7 @@ describe("the plugs example in a browser") do
       Shakespeare.withPage(browserOptions()) do |page|
         page.goto("${base}/admin/stats?token=let-me-in").try
         Shakespeare.expect(page.locator("body")).toHaveText("42 requests served")
+        Ok(())
       end
     end
   end
@@ -53,6 +55,7 @@ describe("the plugs example in a browser") do
         Shakespeare.expect(page.locator("body")).toHaveText("Open /admin/stats?token=let-me-in")
         let header = page.evaluate("fetch('/').then(r => r.headers.get('X-Powered-By'))").try
         assert("${header}" == "Rodolfo", "X-Powered-By was ${header}")
+        Ok(())
       end
     end
   end

@@ -34,6 +34,7 @@ describe("the website in a browser") do
         page.goto("${base}/").try
         assert(page.title().try == "Rodolfo Books")
         Shakespeare.expect(page.locator("h1")).toHaveText("Independent books")
+        Ok(())
       end
     end
   end
@@ -45,6 +46,7 @@ describe("the website in a browser") do
         Shakespeare.expect(page.locator("h1")).toHaveText("ada")
         page.getByRole("link", "Home").click().try
         Shakespeare.expect(page.locator("h1")).toHaveText("Independent books")
+        Ok(())
       end
     end
   end
@@ -55,6 +57,7 @@ describe("the website in a browser") do
         page.goto("${base}/").try
         let font = page.evaluate("getComputedStyle(document.body).fontFamily").try
         assert("${font}".contains?("Georgia"), "body font is ${font}")
+        Ok(())
       end
     end
   end

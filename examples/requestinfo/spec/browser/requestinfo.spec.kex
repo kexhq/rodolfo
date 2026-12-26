@@ -33,6 +33,7 @@ describe("the requestinfo example in a browser") do
       Shakespeare.withPage(browserOptions()) do |page|
         page.goto("${base}/").try
         Shakespeare.expect(page.locator("body")).toHaveText("Open /orders/42 to exercise a dynamic route.")
+        Ok(())
       end
     end
   end
@@ -42,6 +43,7 @@ describe("the requestinfo example in a browser") do
       Shakespeare.withPage(browserOptions()) do |page|
         page.goto("${base}/orders/42").try
         Shakespeare.expect(page.locator("body")).toHaveText("GET /orders/42: Order 42 is ready")
+        Ok(())
       end
     end
   end
