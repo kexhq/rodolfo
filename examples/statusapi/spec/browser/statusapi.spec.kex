@@ -39,6 +39,7 @@ describe("the status API in a browser") do
       Shakespeare.withPage(browserOptions()) do |page|
         page.goto("${base}/health").try
         Shakespeare.expect(page.locator("body")).toContainText("\"status\":\"ok\"")
+        Ok(())
       end
     end
   end
@@ -51,6 +52,7 @@ describe("the status API in a browser") do
         assert(answer.startsWith?("200 "), answer)
         assert(answer.contains?("\"id\":7"), answer)
         assert(answer.contains?("Programming Kex"), answer)
+        Ok(())
       end
     end
   end
@@ -62,6 +64,7 @@ describe("the status API in a browser") do
         let answer = fetched(page, "/api/books/seven")
         assert(answer.startsWith?("400 "), answer)
         assert(answer.contains?("\"error\""), answer)
+        Ok(())
       end
     end
   end

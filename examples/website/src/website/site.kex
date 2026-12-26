@@ -19,7 +19,7 @@ foul site = Rodolfo.router do
 
   get "/authors/:name" do |env|
     let name = env.param("name").try
-    Response.HTML { body: layout(name) { author(name) } }
+    Ok(Response.HTML { body: layout(name) { author(name) } })
   end
 
   # Everything in public/ at the path it has there, so /site.css above is

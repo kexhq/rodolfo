@@ -33,6 +33,7 @@ describe("the hello example in a browser") do
       Shakespeare.withPage(browserOptions()) do |page|
         page.goto("${base}/").try
         Shakespeare.expect(page.locator("body")).toHaveText("Rodolfo says hello!")
+        Ok(())
       end
     end
   end
@@ -42,6 +43,7 @@ describe("the hello example in a browser") do
       Shakespeare.withPage(browserOptions()) do |page|
         page.goto("${base}/hello/Ada").try
         Shakespeare.expect(page.locator("body")).toHaveText("Hello, Ada!")
+        Ok(())
       end
     end
   end
@@ -52,6 +54,7 @@ describe("the hello example in a browser") do
         page.goto("${base}/").try
         let echoed = page.evaluate("fetch('/echo', { method: 'POST', body: 'ping' }).then(r => r.text())").try
         assert("${echoed}" == "ping", "echoed ${echoed}")
+        Ok(())
       end
     end
   end

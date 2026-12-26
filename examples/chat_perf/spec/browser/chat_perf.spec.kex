@@ -50,6 +50,7 @@ describe("the perf chat room in a browser") do
         page.locator("input[name=name]").fill("Ada").try
         page.getByRole("button", "Join").click().try
         Shakespeare.expect(page.locator(".error")).toHaveText("Wrong password, or a name is needed.")
+        Ok(())
       end
     end
   end
@@ -61,6 +62,7 @@ describe("the perf chat room in a browser") do
         Shakespeare.expect(page.locator("header strong")).toHaveText("Ada")
         Shakespeare.expect(page.locator("#log")).toContainText("Ada joined")
         Shakespeare.expect(page.locator("#roster-list li")).toHaveText("Ada (you)")
+        Ok(())
       end
     end
   end
@@ -78,6 +80,7 @@ describe("the perf chat room in a browser") do
         bob.locator("#text").press("Enter").try
         Shakespeare.expect(ada.locator("#log .message")).toHaveText("Bob:hello, Ada")
         Shakespeare.expect(bob.locator("#text")).toHaveValue("")
+        Ok(())
       end
     end
   end
@@ -90,6 +93,7 @@ describe("the perf chat room in a browser") do
         let other = ada.newPage().try
         joined(other, base, "Ada").try
         Shakespeare.expect(other.locator(".error")).toContainText("is already in the room")
+        Ok(())
       end
     end
   end
@@ -104,6 +108,7 @@ describe("the perf chat room in a browser") do
         bob.close()
         Shakespeare.expect(ada.locator("#log")).toContainText("Bob left")
         Shakespeare.expect(ada.locator("#roster-list li")).toHaveText("Ada (you)")
+        Ok(())
       end
     end
   end
@@ -118,6 +123,7 @@ describe("the perf chat room in a browser") do
         ada.evaluate("document.getElementById('roster-list').innerHTML = ''").try
         ada.locator("#sync").click().try
         Shakespeare.expect(ada.locator("#roster-list li")).toHaveCount(2)
+        Ok(())
       end
     end
   end
