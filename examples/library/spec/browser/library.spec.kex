@@ -58,6 +58,7 @@ describe("the library in a browser") do
         Shakespeare.expect(page.locator("tbody tr")).toContainText("Programming Erlang")
         page.getByRole("link", "Clear").click().try
         Shakespeare.expect(page.locator("tbody tr")).toHaveCount(MockData.MOCK_BOOKS.count)
+        Ok(())
       end
     end
   end
@@ -74,6 +75,7 @@ describe("the library in a browser") do
         Shakespeare.expect(page.locator(".banner")).toHaveText("Book added.")
         Shakespeare.expect(page.locator("h1")).toHaveText("Dune")
         Shakespeare.expect(page.locator(".byline")).toHaveText("Frank Herbert · 1965")
+        Ok(())
       end
     end
   end
@@ -88,6 +90,7 @@ describe("the library in a browser") do
         Shakespeare.expect(page.locator(".errors")).toContainText("Title is required.")
         Shakespeare.expect(page.locator(".errors")).toContainText("Year must be a whole number.")
         Shakespeare.expect(page.locator("input[name=year]")).toHaveValue("soon")
+        Ok(())
       end
     end
   end
@@ -103,6 +106,7 @@ describe("the library in a browser") do
         page.getByRole("button", "Save").click().try
         Shakespeare.expect(page.locator(".banner")).toHaveText("Changes saved.")
         Shakespeare.expect(page.locator(".byline")).toHaveText("Joe Armstrong · 2013")
+        Ok(())
       end
     end
   end
@@ -118,6 +122,7 @@ describe("the library in a browser") do
         Shakespeare.expect(page.locator("tbody .pill")).toHaveText("On loan")
         page.getByRole("button", "Return").click().try
         Shakespeare.expect(page.locator(".banner")).toHaveText("Book back on the shelf.")
+        Ok(())
       end
     end
   end
@@ -132,6 +137,7 @@ describe("the library in a browser") do
         page.locator("input[name=q]").fill("Armstrong").try
         page.getByRole("button", "Search").click().try
         Shakespeare.expect(page.locator(".empty")).toHaveText("No book matches that search.")
+        Ok(())
       end
     end
   end

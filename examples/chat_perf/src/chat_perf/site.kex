@@ -26,14 +26,14 @@ foul site(room) = Rodolfo.router do
       # `URI` displaces the toolchain's prebuilt `Kex.URI.beam` and breaks
       # `env.query` at runtime (docs/kex-issues.md #27).
       let query = URI.Form.from([("token", roomToken), ("name", name)]).encode
-      Response.HTML { body: "${ChatPerf.Views.chat(name, "/chat?${query}")}" }
+      Ok(Response.HTML { body: "${ChatPerf.Views.chat(name, "/chat?${query}")}" })
     else
       let error = if !attempted then "" else
         if validCredentials then "\"${name}\" is already in the room — try another name." else
           "Wrong password, or a name is needed."
         end
       end
-      Response.HTML { body: "${ChatPerf.Views.login(error)}" }
+      Ok(Response.HTML { body: "${ChatPerf.Views.login(error)}" })
     end
   end
 
@@ -69,5 +69,8 @@ foul site(room) = Rodolfo.router do
       end
       let left = room.leave(name).try
     end
+  rescue |_failure|
+    # The room is gone or the socket broke: nothing more to say on it.
+    socket.close
   end
 end

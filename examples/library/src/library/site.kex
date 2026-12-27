@@ -55,7 +55,7 @@ foul site(shelf) = Rodolfo.router do
 
   get "/books" do |env|
     let term = queried(env, "q")
-    Library.Views.index(shelf.matching(term).try, term, notice(env))
+    Ok(Library.Views.index(shelf.matching(term).try, term, notice(env)))
   end
 
   get "/books/new" do
@@ -67,25 +67,23 @@ foul site(shelf) = Rodolfo.router do
     let errors = draft.validate
     if errors.empty?
       let id = shelf.filed(draft).try
-      redirectTo("/books/${id}?notice=created")
+      Ok(redirectTo("/books/${id}?notice=created"))
     else
-      Response.HTML {
+      Ok(Response.HTML {
         status: 422,
         body: "${Library.Views.form("Add a book", "/books", draft, errors)}"
-      }
+      })
     end
   end
 
   get "/books/:id" do |env|
-    withBook(shelf.find(bookId(env)).try) do |book|
-      Library.Views.show(book, notice(env))
-    end
+    let found = shelf.find(bookId(env)).try
+    Ok(withBook(found) { |book| Library.Views.show(book, notice(env)) })
   end
 
   get "/books/:id/edit" do |env|
-    withBook(shelf.find(bookId(env)).try) do |book|
-      Library.Views.form("Edit this book", "/books/${book.id}", book.drafted, [])
-    end
+    let found = shelf.find(bookId(env)).try
+    Ok(withBook(found) { |book| Library.Views.form("Edit this book", "/books/${book.id}", book.drafted, []) })
   end
 
   # Browsers only send GET and POST from a form, so editing posts to the
@@ -95,48 +93,44 @@ foul site(shelf) = Rodolfo.router do
     let id = bookId(env)
     let draft = submitted(env)
     match draft.validate do
-      [] => withBook(shelf.rewritten(id, draft).try) do |book|
-        redirectTo("/books/${book.id}?notice=updated")
-      end
-      errors => withBook(shelf.find(id).try) do |book|
+      [] => Ok(withBook(shelf.rewritten(id, draft).try) { |book| redirectTo("/books/${book.id}?notice=updated") })
+      errors => Ok(withBook(shelf.find(id).try) do |book|
         Response.HTML {
           status: 422,
           body: "${Library.Views.form("Edit this book", "/books/${book.id}", draft, errors)}"
         }
-      end
+      end)
     end
   end
 
   post "/books/:id/delete" do |env|
     if shelf.dropped(bookId(env)).try
-      redirectTo("/books?notice=deleted")
+      Ok(redirectTo("/books?notice=deleted"))
     else
-      Response.HTML {
+      Ok(Response.HTML {
         status: 404,
         body: "${Library.Views.missing("No book carries that id.")}"
-      }
+      })
     end
   end
 
   # Lending either way sends the reader back to the catalogue rather than to
   # the book they just handled, so the next thing on screen is the shelf.
   post "/books/:id/borrow" do |env|
-    withBook(shelf.lent(bookId(env), true).try) do |_|
-      redirectTo("/books?notice=lent")
-    end
+    let found = shelf.lent(bookId(env), true).try
+    Ok(withBook(found) { |_| redirectTo("/books?notice=lent") })
   end
 
   post "/books/:id/return" do |env|
-    withBook(shelf.lent(bookId(env), false).try) do |_|
-      redirectTo("/books?notice=returned")
-    end
+    let found = shelf.lent(bookId(env), false).try
+    Ok(withBook(found) { |_| redirectTo("/books?notice=returned") })
   end
 
   # The same delete for `curl -X DELETE`: no page to render, so 204.
   delete "/books/:id" do |env|
     match shelf.dropped(bookId(env)).try do
-      true => Response.Empty {}
-      false => Response.Empty { status: 404 }
+      true => Ok(Response.Empty {})
+      false => Ok(Response.Empty { status: 404 })
     end
   end
 end
