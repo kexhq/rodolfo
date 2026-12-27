@@ -99,7 +99,7 @@ serving Room do
   # `false` means the name was already gone (a duplicate `leave` — e.g. the
   # handler's cleanup racing a writer-triggered close — lands here as a
   # no-op rather than announcing a ghost).
-  slot leave(name: String) -> Bool do
+  foul slot leave(name: String) -> Bool do
     match @users.get(name) do
       Just(writer) => do
         writer.send(:close)
@@ -120,7 +120,7 @@ serving Room do
   # map is only ever rebuilt by join/leave, so there is nothing to filter and
   # nothing to install. Per-member ordering is preserved because every line
   # enters through this one slot and mailboxes are FIFO.
-  slot broadcast(text: String) -> Void do
+  foul slot broadcast(text: String) -> Void do
     new.users = @users
     @users.each { |_, w| w.send((:deliver, text)) }
   end
