@@ -44,6 +44,7 @@ foul teardown(state: ServerState) do
   state.client.close().try
   let report = state.server.stop().try
   assert(report.forced == 0, "a closed client should need no forced handlers")
+  Ok(())
 end
 
 # Reads one response header.
@@ -70,7 +71,7 @@ describe("Rodolfo builds a router") do
   it("preserves declaration order") do
     let api = Rodolfo.router do
       get "/users/me" do |_| "me" end
-      get "/users/:id" do |env| env.param("id").try end
+      get "/users/:id" do |env| env.param("id") end
     end
 
     Assert.equal(api.routes.map(&.path), ["/users/me", "/users/:id"])
@@ -318,7 +319,7 @@ describe("Rodolfo serves requests") do
   it("extracts named route parameters") do
     let api = Rodolfo.router do
       get "/hello/:name" do |env|
-        "Hello, ${env.param("name").try}!"
+        Ok("Hello, ${env.param("name").try}!")
       end
     end
     let state = boot(api).try
@@ -373,11 +374,11 @@ describe("Rodolfo serves requests") do
   it("carries a reply's status and extra headers") do
     let api = Rodolfo.router do
       post "/things" do |_|
-        Response.Text {
+        Ok(Response.Text {
           status: 201,
           body: "made",
           headers: Headers.from([("X-Created-By", "rodolfo")]).try
-        }
+        })
       end
     end
     let state = boot(api).try
@@ -392,10 +393,10 @@ describe("Rodolfo serves requests") do
   it("lets a reply's own Content-Type win over its kind") do
     let api = Rodolfo.router do
       get "/feed" do |_|
-        Response.Text {
+        Ok(Response.Text {
           body: "<rss/>",
           headers: Headers.from([("Content-Type", "application/rss+xml")]).try
-        }
+        })
       end
     end
     let state = boot(api).try
@@ -432,10 +433,10 @@ describe("Rodolfo serves requests") do
   it("sends Response.Raw with its own content type") do
     let api = Rodolfo.router do
       get "/blob" do |_|
-        Response.Raw {
+        Just(Response.Raw {
           body: "\x00\x01".to(Binary).try,
           contentType: "application/octet-stream"
-        }
+        })
       end
     end
     let state = boot(api).try
@@ -470,8 +471,8 @@ describe("Rodolfo serves requests") do
   it("answers a route whose .try finds nothing with a 404") do
     let api = Rodolfo.router do
       get "/books/:id" do |env|
-        let title = { "1": "Dune" }.get(env.param("id").try).try
-        Response.Text { body: title }
+        let title = { "1": "Dune" }.get(env.param("id").to(Optional).try).try
+        Just(Response.Text { body: title })
       end
     end
     let state = boot(api).try
@@ -489,7 +490,7 @@ describe("Rodolfo serves requests") do
       plug(poweredBy)
       get "/count/:n" do |env|
         let n = Integer.parse(env.param("n").try).try
-        "${n + 1}"
+        Ok("${n + 1}")
       end
     end
     let state = boot(api).try
@@ -536,7 +537,7 @@ describe("Rodolfo serves requests") do
   it("honours more specific routes over wildcards") do
     let api = Rodolfo.router do
       get "/users/me" do |_| "me" end
-      get "/users/:id" do |env| env.param("id").try end
+      get "/users/:id" do |env| env.param("id") end
     end
     let state = boot(api).try
     let me = send(state.client, state.port, "GET", "/users/me").try
@@ -757,8 +758,8 @@ describe("Rodolfo serves WebSocket routes") do
   it("upgrades a client that completes the handshake, echoing messages") do
     let api = Rodolfo.router do
       ws "/echo" do |_, socket|
-        match socket.receiveMessage.try do
-          TextMessage(text) => socket.send(TextMessage(text)).try
+        match socket.receiveMessage do
+          Ok(TextMessage(text)) => socket.send(TextMessage(text)).or(())
           _ => Void
         end
       end
@@ -779,8 +780,8 @@ describe("Rodolfo serves WebSocket routes") do
   it("keeps serving after a ws handler raises") do
     let api = Rodolfo.router do
       ws "/divide" do |_, socket|
-        match socket.receiveMessage.try do
-          TextMessage(text) => socket.send(TextMessage("${10 / text.to(Integer).or(0)}")).try
+        match socket.receiveMessage do
+          Ok(TextMessage(text)) => socket.send(TextMessage("${10 / text.to(Integer).or(0)}")).or(())
           _ => Void
         end
       end
@@ -809,8 +810,8 @@ describe("Rodolfo serves WebSocket routes") do
     let api = Rodolfo.router do
       scope "/api" do
         ws "/echo" do |_, socket|
-          match socket.receiveMessage.try do
-            TextMessage(text) => socket.send(TextMessage(text)).try
+          match socket.receiveMessage do
+            Ok(TextMessage(text)) => socket.send(TextMessage(text)).or(())
             _ => Void
           end
         end
@@ -833,8 +834,8 @@ describe("Rodolfo serves WebSocket routes") do
     let api = Rodolfo.router do
       get "/" do |_| "home" end
       ws "/echo" do |_, socket|
-        match socket.receiveMessage.try do
-          TextMessage(text) => socket.send(TextMessage(text)).try
+        match socket.receiveMessage do
+          Ok(TextMessage(text)) => socket.send(TextMessage(text)).or(())
           _ => Void
         end
       end
@@ -857,8 +858,8 @@ describe("Rodolfo serves WebSocket routes") do
   it("matches routes in declaration order, so a ws route before a catch-all still upgrades") do
     let api = Rodolfo.router do
       ws "/live" do |_, socket|
-        match socket.receiveMessage.try do
-          TextMessage(text) => socket.send(TextMessage(text)).try
+        match socket.receiveMessage do
+          Ok(TextMessage(text)) => socket.send(TextMessage(text)).or(())
           _ => Void
         end
       end
@@ -1095,14 +1096,14 @@ describe("Rodolfo serves static files") do
   it("confines sendFile to a directory when the path came from the request") do
     let api = Rodolfo.router do
       get "/themes/*path" do |env|
-        sendFile(env, env.param("path").try, from: "spec/fixtures/public")
+        Ok(sendFile(env, env.param("path").try, from: "spec/fixtures/public"))
       end
       get "/pinned/*path" do |env|
-        sendFile(
+        Ok(sendFile(
           env,
           env.param("path").try,
           from: "spec/fixtures/public",
-          headers: Headers.from([("Cache-Control", "no-store")]).try)
+          headers: Headers.from([("Cache-Control", "no-store")]).try))
       end
     end
     let state = boot(api).try
@@ -1147,7 +1148,7 @@ describe("Rodolfo reads and sets cookies") do
   it("sets a cookie on a redirect with the safe defaults") do
     let api = Rodolfo.router do
       post "/signin" do |env|
-        withCookie(env, redirectTo("/"), Cookie { name: "session", value: "abc123", maxAge: Just(60) }).try
+        withCookie(env, redirectTo("/"), Cookie { name: "session", value: "abc123", maxAge: Just(60) })
       end
     end
     let state = boot(api).try
@@ -1162,7 +1163,7 @@ describe("Rodolfo reads and sets cookies") do
   it("keeps a bare string reply's body, and marks the cookie Secure behind HTTPS") do
     let api = Rodolfo.router do
       get "/" do |env|
-        withCookie(env, "hello", Cookie { name: "theme", value: "dark" }).try
+        withCookie(env, "hello", Cookie { name: "theme", value: "dark" })
       end
     end
     let state = boot(api).try
@@ -1180,7 +1181,7 @@ describe("Rodolfo reads and sets cookies") do
     let api = Rodolfo.router do
       get "/" do |env|
         let one = withCookie(env, "ok", Cookie { name: "a", value: "1" }).try
-        withCookie(env, one, Cookie { name: "b", value: "2", httpOnly?: false, sameSite: "Strict" }).try
+        withCookie(env, one, Cookie { name: "b", value: "2", httpOnly?: false, sameSite: "Strict" })
       end
     end
     let state = boot(api).try
@@ -1192,7 +1193,7 @@ describe("Rodolfo reads and sets cookies") do
 
   it("expires a cookie to sign out") do
     let api = Rodolfo.router do
-      post "/signout" do |env| withoutCookie(env, redirectTo("/"), "session").try end
+      post "/signout" do |env| withoutCookie(env, redirectTo("/"), "session") end
     end
     let state = boot(api).try
     let response = send(state.client, state.port, "POST", "/signout").try
@@ -1203,8 +1204,8 @@ describe("Rodolfo reads and sets cookies") do
 
   it("answers 500 rather than send a cookie it cannot carry") do
     let api = Rodolfo.router do
-      get "/value" do |env| withCookie(env, "x", Cookie { name: "a", value: "two words" }).try end
-      get "/name" do |env| withCookie(env, "x", Cookie { name: "a b", value: "1" }).try end
+      get "/value" do |env| withCookie(env, "x", Cookie { name: "a", value: "two words" }) end
+      get "/name" do |env| withCookie(env, "x", Cookie { name: "a b", value: "1" }) end
     end
     let state = boot(api).try
     let value = send(state.client, state.port, "GET", "/value").try
