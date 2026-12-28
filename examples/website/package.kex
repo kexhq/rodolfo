@@ -3,7 +3,7 @@
 package "website" do
   version("0.1.0")
   description("Rodolfo example: server-rendered HTML responses and static files")
-  kex(">= 0.4.0-rc.6")
+  kex(">= 0.4.0")
   license("MIT")
 
   target("website", entrypoint: "src/main.kex", default: true)

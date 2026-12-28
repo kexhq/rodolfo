@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "workspace": {"members": {"chat": "examples/chat", "chat_perf": "examples/chat_perf", "hello": "examples/hello", "library": "examples/library", "plugs": "examples/plugs", "requestinfo": "examples/requestinfo", "rodolfo": ".", "statusapi": "examples/statusapi", "website": "examples/website"}, "manifest_fingerprint": "66656dc7cc4a8bb61dedea7661434507059596aab76f3447e6cf9ce9734fb01e"},
-  "toolchain": {"kex": "0.4.0", "kex_requirement": ">= 0.4.0-rc.6", "otp": 29, "otp_requirement": ""},
+  "workspace": {"members": {"chat": "examples/chat", "chat_perf": "examples/chat_perf", "hello": "examples/hello", "library": "examples/library", "plugs": "examples/plugs", "requestinfo": "examples/requestinfo", "rodolfo": ".", "statusapi": "examples/statusapi", "website": "examples/website"}, "manifest_fingerprint": "73694b87eb5ce391cc0b692ab00f5beb0079aa53fba34de23015b8404784c7c7"},
+  "toolchain": {"kex": "0.4.0", "kex_requirement": ">= 0.4.0", "otp": 29, "otp_requirement": ""},
   "packages": {
     "chat": {"version": "0.1.0", "source": "workspace", "git": "", "resolved": "", "commit": "", "subdir": "", "path": "examples/chat", "sha256": "", "groups": [], "dependencies": ["rodolfo", "shakespeare"], "plugins": {}, "workspace": true},
     "chat_perf": {"version": "0.1.0", "source": "workspace", "git": "", "resolved": "", "commit": "", "subdir": "", "path": "examples/chat_perf", "sha256": "", "groups": [], "dependencies": ["rodolfo", "shakespeare"], "plugins": {}, "workspace": true},

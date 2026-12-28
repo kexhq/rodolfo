@@ -3,7 +3,7 @@
 package "plugs" do
   version("0.1.0")
   description("Rodolfo example: composable request/response plugs")
-  kex(">= 0.4.0-rc.6")
+  kex(">= 0.4.0")
   license("MIT")
 
   target("plugs", entrypoint: "src/main.kex", default: true)
