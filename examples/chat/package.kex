@@ -3,7 +3,7 @@
 package "chat" do
   version("0.1.0")
   description("Rodolfo example: a broadcast WebSocket chat room")
-  kex(">= 0.4.0-rc.6")
+  kex(">= 0.4.0")
   license("MIT")
 
   target("chat", entrypoint: "src/main.kex", default: true)

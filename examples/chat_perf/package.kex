@@ -4,7 +4,7 @@
 package "chat_perf" do
   version("0.1.0")
   description("Rodolfo example: a scalable broadcast WebSocket chat room")
-  kex(">= 0.4.0-rc.6")
+  kex(">= 0.4.0")
   license("MIT")
 
   target("chat_perf", entrypoint: "src/main.kex", default: true)
